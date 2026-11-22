@@ -2,7 +2,7 @@ server {
         listen 80;
         listen [::]:80;
 
-        server_name fitness-api-cloud.productivitytools.top;
+        server_name fitness-workouts-api.productivitytools.top;
 
         location / {
                 proxy_pass http://34.116.226.1:8084;

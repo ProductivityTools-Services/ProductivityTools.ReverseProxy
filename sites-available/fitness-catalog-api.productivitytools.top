@@ -1,0 +1,10 @@
+server {
+        listen 80;
+        listen [::]:80;
+
+        server_name fitness-catalog-api.productivitytools.top;
+
+        location / {
+                proxy_pass http://34.158.236.1:8085;
+        }
+}
