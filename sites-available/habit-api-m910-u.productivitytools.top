@@ -2,7 +2,7 @@ server {
         listen 80;
         listen [::]:80;
 
-        server_name habit.productivitytools.top;
+        server_name habit-api-m910-u.productivitytools.top;
 
         location / {
                 proxy_pass http://192.168.0.41:9003;
