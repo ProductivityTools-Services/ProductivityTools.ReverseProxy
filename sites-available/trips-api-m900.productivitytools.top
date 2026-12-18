@@ -3,6 +3,13 @@ server {
         listen [::]:80;
 
         server_name trips-api-m900.productivitytools.top;
+        return 301 https://$host$request_uri;
+}
+
+server {
+        include snippets/ssl-wildcard.conf;
+
+        server_name trips-api-m900.productivitytools.top;
 
         location / {
                 proxy_pass http://192.168.0.100:8002;

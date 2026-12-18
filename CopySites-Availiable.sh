@@ -1,61 +1,51 @@
 #!/bin/bash
 
+set -e
+
 function bashWrite {
   GLOBAL_VERBOSE_LEVEL=$1
   LOCAL_VERBOSE=$2
   TEXT=$3
   if [[ $GLOBAL_VERBOSE_LEVEL -ge $LOCAL_VERBOSE ]]
   then
-  echo $TEXT
-  fi
-}
-
-function writeSuccess {
-  FILENAME=$1
-  SUCCESSTEXT=$2
-  if [[ $SUCCESSTEXT =~ "Congratulations! You have successfully enabled HTTPS on" || $SUCCESSTEXT =~ "Certificate not yet due for renewal" ]]; then 
-    # Extract "Certificate not yet due for renewal" or simple status message
-    if [[ $SUCCESSTEXT =~ "Certificate not yet due for renewal" ]]; then
-      echo "$FILENAME - Certificate not yet due for renewal. Deploying certificate successfully deployed."
-    else
-      echo "$FILENAME - Successfully enabled HTTPS."
-    fi
-  else
-    echo "ERROR for $FILENAME!!!!!"
-    echo "$SUCCESSTEXT"
+    echo "$TEXT"
   fi
 }
 
 function processFile {
- fullpath=$1
- FILENAME=$(basename $fullpath)
- bashWrite $VERBOSE_LEVEL 2 "VERBOSE: --------------"
- bashWrite $VERBOSE_LEVEL 2 "VERBOSE: processing file: $fullpath"
- bashWrite $VERBOSE_LEVEL 2 "VERBOSE: copy $fullpath to sites-available"
- cp $fullpath /etc/nginx/sites-available/
- bashWrite $VERBOSE_LEVEL 2 "VERBOSE: only filename: $FILENAME"
- bashWrite $VERBOSE_LEVEL 2 "VERBOSE: creating ln for $FILENAME"
+  fullpath=$1
+  FILENAME=$(basename "$fullpath")
+  bashWrite $VERBOSE_LEVEL 2 "VERBOSE: --------------"
+  bashWrite $VERBOSE_LEVEL 2 "VERBOSE: processing file: $fullpath"
+  bashWrite $VERBOSE_LEVEL 2 "VERBOSE: copy $fullpath to /etc/nginx/sites-available/"
+  cp "$fullpath" /etc/nginx/sites-available/
 
- SITEENABLEDPATH="/etc/nginx/sites-availiable/$FILENAME"
- bashWrite $VERBOSE_LEVEL 2 "VERBOSE: site enabled path:$SITEENABLEDPATH"
- SIMLINKPATH="/etc/nginx/sites-enabled/$FILENAME"
- bashWrite $VERBOSE_LEVEL 2 "VERBOSE: simlink path: $SIMLINKPATH"
- if [[ -e $SIMLINKPATH ]]; then
-  bashWrite $VERBOSE_LEVEL 2 "VERBOSE: simlink already  exists"
- else
-  bashWrite $VERBOSE_LEVEL 2 "VERBOSE: File does not exist, creating simlink"
-  ln -s "/etc/nginx/sites-available/$FILENAME" /etc/nginx/sites-enabled
- fi 
-  cert_out=$(sudo certbot --nginx -d $FILENAME --reinstall 2>&1)
-  writeSuccess "$FILENAME" "$cert_out"
+  SIMLINKPATH="/etc/nginx/sites-enabled/$FILENAME"
+  bashWrite $VERBOSE_LEVEL 2 "VERBOSE: symlink path: $SIMLINKPATH"
+  if [[ -e $SIMLINKPATH ]]; then
+    bashWrite $VERBOSE_LEVEL 2 "VERBOSE: symlink already exists"
+  else
+    bashWrite $VERBOSE_LEVEL 2 "VERBOSE: creating symlink"
+    ln -s "/etc/nginx/sites-available/$FILENAME" /etc/nginx/sites-enabled/
+  fi
+  echo "$FILENAME - Deployed (wildcard SSL)."
 }
 
 VERBOSE_LEVEL=1
-if [ $# -ge 1 ];
-  then
-    VERBOSE_LEVEL=$1
+if [ $# -ge 1 ]; then
+  VERBOSE_LEVEL=$1
 fi
 bashWrite $VERBOSE_LEVEL 2 "Verbose level: $VERBOSE_LEVEL"
+
+if ! command -v nginx >/dev/null 2>&1; then
+  echo "ERROR: 'nginx' is not installed on this machine. Run init.003.install-wildcard-ssl.sh first."
+  exit 1
+fi
+
+if [[ ! -f /etc/nginx/ssl/productivitytools.top/fullchain.pem || ! -f /etc/nginx/ssl/productivitytools.top/privkey.pem ]]; then
+  echo "ERROR: Wildcard SSL certificate not found in /etc/nginx/ssl/productivitytools.top/. Run init.003.install-wildcard-ssl.sh first."
+  exit 1
+fi
 
 if [[ -d "./conf.d" ]]; then
   rm -f /etc/nginx/conf.d/servicestatus-cors-map.conf
@@ -70,36 +60,18 @@ if [[ -d "./snippets" ]]; then
   bashWrite $VERBOSE_LEVEL 2 "VERBOSE: copied ./snippets/* to /etc/nginx/snippets/"
 fi
 
-FILE_TO_PROCESS=''
-if [ $# -eq 2 ]
-  then
-    FILE_TO_PROCESS=$2
-    bashWrite $VERBOSE_LEVEL 2 "File to process $FILE_TO_PROCESS"
-    filePath="./sites-available/$FILE_TO_PROCESS"
-    bashWrite $VERBOSE_LEVEL 2 "File Path: $filePath"
-    processFile $filePath
-  else
-  FILES="./sites-available/*"
-  bashWrite $VERBOSE_LEVEL 2 "$FILES"
-
-  for fullpath in $FILES;
-  do
-    processFile $fullpath
+if [ $# -eq 2 ]; then
+  FILE_TO_PROCESS=$2
+  bashWrite $VERBOSE_LEVEL 2 "File to process $FILE_TO_PROCESS"
+  filePath="./sites-available/$FILE_TO_PROCESS"
+  bashWrite $VERBOSE_LEVEL 2 "File Path: $filePath"
+  processFile "$filePath"
+else
+  for fullpath in ./sites-available/*; do
+    processFile "$fullpath"
   done
 fi
 
-
-
-
-
-a=$(sudo nginx -t 2>&1)
-echo "$a"
-
-a=$(sudo nginx -s reload 2>&1)
-echo "$a"
-bashWrite VERBOSE_LEVEL 2 "VERBOSE: /etc/nginx/sites-enabled/ content:"
-
-
-#cp -R ./sites-available/.  /etc/nginx/sites-available/
-
-
+sudo nginx -t
+sudo nginx -s reload
+echo "Nginx configuration tested and reloaded successfully."

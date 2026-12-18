@@ -3,6 +3,13 @@ server {
         listen [::]:80;
 
         server_name fitness-workouts-api-cloud.productivitytools.top;
+        return 301 https://$host$request_uri;
+}
+
+server {
+        include snippets/ssl-wildcard.conf;
+
+        server_name fitness-workouts-api-cloud.productivitytools.top;
 
         location / {
                 proxy_pass http://34.116.226.1:8084;

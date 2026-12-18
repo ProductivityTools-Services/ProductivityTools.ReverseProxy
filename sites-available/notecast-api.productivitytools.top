@@ -3,6 +3,13 @@ server {
         listen [::]:80;
 
         server_name notecast-api.productivitytools.top;
+        return 301 https://$host$request_uri;
+}
+
+server {
+        include snippets/ssl-wildcard.conf;
+
+        server_name notecast-api.productivitytools.top;
 
         location / {
                 proxy_pass http://34.45.201.70:80;

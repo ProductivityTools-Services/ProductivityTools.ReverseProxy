@@ -41,6 +41,13 @@ DEFAULT_TEMPLATE = """server {
         listen [::]:80;
 
         server_name __ADDRESS__;
+        return 301 https://$host$request_uri;
+}
+
+server {
+        include snippets/ssl-wildcard.conf;
+
+        server_name __ADDRESS__;
 
         location / {
                 proxy_pass http://__IP__:__PORT__;
@@ -50,6 +57,13 @@ DEFAULT_TEMPLATE = """server {
 APP_TEMPLATE = """server {
         listen 80;
         listen [::]:80;
+
+        server_name __ADDRESS__;
+        return 301 https://$host$request_uri;
+}
+
+server {
+        include snippets/ssl-wildcard.conf;
 
         server_name __ADDRESS__;
 

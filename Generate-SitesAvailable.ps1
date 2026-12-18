@@ -57,6 +57,13 @@ server {
         listen [::]:80;
 
         server_name $($item.Address);
+        return 301 https://`$host`$request_uri;
+}
+
+server {
+        include snippets/ssl-wildcard.conf;
+
+        server_name $($item.Address);
 
         location / {$corsInclude
                 proxy_pass http://$($item.Ip):$port;
