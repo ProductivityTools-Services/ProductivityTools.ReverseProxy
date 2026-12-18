@@ -92,10 +92,10 @@ fi
 
 
 a=$(sudo nginx -t 2>&1)
-bashWrite VERVBOSE_LEVEL 2 $a
+echo "$a"
 
 a=$(sudo nginx -s reload 2>&1)
-bashWrite VERBSOE_LEVEL 2 $a
+echo "$a"
 bashWrite VERBOSE_LEVEL 2 "VERBOSE: /etc/nginx/sites-enabled/ content:"
 
 
