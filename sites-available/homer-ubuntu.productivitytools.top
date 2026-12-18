@@ -5,6 +5,7 @@ server {
         server_name homer-ubuntu.productivitytools.top;
 
         location / {
+                include snippets/servicestatus-cors.conf;
                 proxy_pass http://192.168.0.41:6001;
         }
 }

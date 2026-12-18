@@ -57,6 +57,18 @@ if [ $# -ge 1 ];
 fi
 bashWrite $VERBOSE_LEVEL 2 "Verbose level: $VERBOSE_LEVEL"
 
+if [[ -d "./conf.d" ]]; then
+  mkdir -p /etc/nginx/conf.d
+  cp ./conf.d/* /etc/nginx/conf.d/
+  bashWrite $VERBOSE_LEVEL 2 "VERBOSE: copied ./conf.d/* to /etc/nginx/conf.d/"
+fi
+
+if [[ -d "./snippets" ]]; then
+  mkdir -p /etc/nginx/snippets
+  cp ./snippets/* /etc/nginx/snippets/
+  bashWrite $VERBOSE_LEVEL 2 "VERBOSE: copied ./snippets/* to /etc/nginx/snippets/"
+fi
+
 FILE_TO_PROCESS=''
 if [ $# -eq 2 ]
   then

@@ -47,7 +47,26 @@ DEFAULT_TEMPLATE = """server {
         }
 }"""
 
+APP_TEMPLATE = """server {
+        listen 80;
+        listen [::]:80;
+
+        server_name __ADDRESS__;
+
+        location / {
+                include snippets/servicestatus-cors.conf;
+                proxy_pass http://__IP__:__PORT__;
+        }
+}"""
+
 SKIPPED_ADDRESSES = {"#REF!", ".productivitytools.top"}
+
+
+def get_service_type(item: dict) -> str:
+    raw = item.get("ServiceType")
+    if is_blank(raw):
+        raw = item.get("ServiceType ")
+    return str(raw or "").strip().lower()
 
 
 def fetch_rows(url: str) -> list[dict]:
@@ -114,6 +133,9 @@ def main() -> int:
         if custom_file.is_file():
             print(f"Using custom template for API site: {address}")
             template = custom_file.read_text(encoding="utf-8-sig")
+        elif get_service_type(item) == "app":
+            print(f"Using App template (with CORS) for site: {address}")
+            template = APP_TEMPLATE
         else:
             template = DEFAULT_TEMPLATE
 

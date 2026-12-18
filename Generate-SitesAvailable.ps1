@@ -48,6 +48,9 @@ foreach ($item in $data) {
                           -replace '__IP__', $item.Ip `
                           -replace '__PORT__', $port
     } else {
+        $serviceType = if ($item.PSObject.Properties['ServiceType']) { $item.ServiceType } elseif ($item.PSObject.Properties['ServiceType ']) { $item.'ServiceType ' } else { "" }
+        $isApp = ("$serviceType".Trim().ToLower() -eq "app")
+        $corsInclude = if ($isApp) { "`n                include snippets/servicestatus-cors.conf;" } else { "" }
         $config = @"
 server {
         listen 80;
@@ -55,7 +58,7 @@ server {
 
         server_name $($item.Address);
 
-        location / {
+        location / {$corsInclude
                 proxy_pass http://$($item.Ip):$port;
         }
 }
