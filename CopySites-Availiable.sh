@@ -58,9 +58,10 @@ fi
 bashWrite $VERBOSE_LEVEL 2 "Verbose level: $VERBOSE_LEVEL"
 
 if [[ -d "./conf.d" ]]; then
-  mkdir -p /etc/nginx/conf.d
-  cp ./conf.d/* /etc/nginx/conf.d/
-  bashWrite $VERBOSE_LEVEL 2 "VERBOSE: copied ./conf.d/* to /etc/nginx/conf.d/"
+  rm -f /etc/nginx/conf.d/servicestatus-cors-map.conf
+  mkdir -p /etc/nginx/sites-enabled
+  cp ./conf.d/servicestatus-cors-map.conf /etc/nginx/sites-enabled/00-servicestatus-cors-map.conf
+  bashWrite $VERBOSE_LEVEL 2 "VERBOSE: installed /etc/nginx/sites-enabled/00-servicestatus-cors-map.conf"
 fi
 
 if [[ -d "./snippets" ]]; then
