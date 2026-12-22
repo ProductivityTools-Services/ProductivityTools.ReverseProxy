@@ -2,14 +2,14 @@ server {
         listen 80;
         listen [::]:80;
 
-        server_name immich--m910q-u.productivitytools.top;
+        server_name immich-m910q-u.productivitytools.top;
         return 301 https://$host$request_uri;
 }
 
 server {
         include snippets/ssl-wildcard.conf;
 
-        server_name immich--m910q-u.productivitytools.top;
+        server_name immich-m910q-u.productivitytools.top;
 
         location / {
                 include snippets/servicestatus-cors.conf;
