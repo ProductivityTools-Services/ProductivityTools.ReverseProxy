@@ -1,0 +1,18 @@
+server {
+        listen 80;
+        listen [::]:80;
+
+        server_name immich-ubuntu.productivitytools.top;
+        return 301 https://$host$request_uri;
+}
+
+server {
+        include snippets/ssl-wildcard.conf;
+
+        server_name immich-ubuntu.productivitytools.top;
+
+        location / {
+                include snippets/servicestatus-cors.conf;
+                proxy_pass http://192.168.0.41:6002;
+        }
+}
